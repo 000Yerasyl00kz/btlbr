@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BrainBattle — Математика, логика и программирование</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px;display:grid;place-items:center;background:radial-gradient(circle at 15% 10%,#28206b,transparent 35%),linear-gradient(135deg,#090d20,#111a36);font-family:Arial,sans-serif;color:#f7f8ff}
+.card{width:min(800px,100%);padding:clamp(22px,5vw,42px);border:1px solid #35416e;border-radius:24px;background:#151d39;box-shadow:0 25px 80px #0008}
+.logo{font-size:13px;font-weight:bold;letter-spacing:3px;color:#9da9ff}.center{text-align:center}.muted{color:#aab4d3}h1{font-size:clamp(30px,6vw,48px);margin:18px 0}h2{font-size:clamp(21px,4vw,29px);line-height:1.35}
+input{width:100%;padding:16px;border-radius:12px;border:1px solid #46527e;background:#0d1430;color:white;font-size:18px;margin:18px 0}
+button{border:0;border-radius:12px;padding:15px 20px;font-size:16px;font-weight:bold;cursor:pointer;background:#7767ff;color:white}button:disabled{opacity:.5;cursor:default}.primary,.next{width:100%;margin-top:14px}
+.hidden{display:none}.top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;color:#bdc7e7;font-weight:bold}.tag{display:inline-block;background:#302b65;color:#c9c3ff;border-radius:20px;padding:7px 12px;font-size:13px}
+.track{height:9px;background:#293456;border-radius:20px;overflow:hidden;margin:18px 0 28px}.fill{height:100%;background:linear-gradient(90deg,#5be0cf,#8170ff);width:0;transition:width .2s}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}.option{background:#222e54;border:1px solid #3a4774;text-align:left;min-height:70px;color:white}.option.correct{background:#17664f;border-color:#49d9a4}.option.wrong{background:#71364b;border-color:#ff829c}
+.feedback{min-height:48px;margin-top:18px;line-height:1.5;color:#c9d4f2}.timer{color:#ffd27a}.result{font-size:56px;font-weight:900;color:#8e83ff}.stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:20px 0}
+@media(max-width:560px){.options{grid-template-columns:1fr}.card{padding:22px}}
+</style></head><body><main class="card">
+<div class="logo">BRAINBATTLE / CHALLENGE 02</div>
+<section id="start" class="center">
+<h1>Три направления.<br><span style="color:#9287ff">Один вызов.</span></h1>
+<p class="muted">30 сложных вопросов по математике, логике и программированию.</p>
+<div class="stats"><span class="tag">10 математика</span><span class="tag">10 логика</span><span class="tag">10 программирование</span></div>
+<input id="name" maxlength="24" placeholder="Введи своё имя" autocomplete="given-name">
+<button class="primary" onclick="startGame()">НАЧАТЬ ТЕСТ</button>
+<p class="muted">30 вопросов · 25 секунд на каждый · 1 балл за ответ</p>
+</section>
+<section id="game" class="hidden">
+<div class="top"><span id="who"></span><span id="counter"></span><span class="timer" id="timer">25 сек.</span></div>
+<div class="track"><div class="fill" id="fill"></div></div>
+<span class="tag" id="category"></span><h2 id="question"></h2>
+<div class="options" id="options"></div><div class="feedback" id="feedback"></div>
+<button id="next" class="next hidden" onclick="nextQuestion()">СЛЕДУЮЩИЙ ВОПРОС →</button>
+</section>
+<section id="finish" class="center hidden">
+<h1>Тест завершён!</h1><p class="muted" id="summary"></p><div class="result" id="score"></div><p id="grade"></p>
+<button class="primary" onclick="location.reload()">ПРОЙТИ ЕЩЁ РАЗ</button>
+</section></main>
+<script>
+const questions = [{"category": "Математика", "q": "Реши: 3(2x − 5) = 21. Чему равен x?", "opts": ["6", "7", "8", "9"], "a": 0, "why": "6x − 15 = 21 → 6x = 36 → x = 6."}, {"category": "Математика", "q": "Вычисли: 15% от 240.", "opts": ["24", "30", "36", "40"], "a": 2, "why": "0,15 × 240 = 36."}, {"category": "Математика", "q": "Какое число продолжает ряд: 2, 6, 18, 54, …?", "opts": ["108", "144", "162", "216"], "a": 2, "why": "Каждый следующий член умножается на 3: 54 × 3 = 162."}, {"category": "Математика", "q": "Сумма двух чисел равна 48, а их разность — 12. Найди большее число.", "opts": ["24", "30", "32", "36"], "a": 1, "why": "x + y = 48, x − y = 12. Складываем: 2x = 60, x = 30."}, {"category": "Математика", "q": "Площадь прямоугольника 96 см², одна сторона 8 см. Найди периметр.", "opts": ["32 см", "40 см", "48 см", "56 см"], "a": 1, "why": "Вторая сторона 96 ÷ 8 = 12 см. Периметр 2 × (8 + 12) = 40 см."}, {"category": "Математика", "q": "В коробке 5 белых, 4 чёрных и 3 красных шара. Какова вероятность достать чёрный шар?", "opts": ["1/4", "1/3", "1/2", "2/3"], "a": 1, "why": "Всего 12 шаров, чёрных 4. Вероятность 4/12 = 1/3."}, {"category": "Математика", "q": "Вычисли: 2⁵ + 3³.", "opts": ["49", "55", "59", "61"], "a": 2, "why": "2⁵ = 32, 3³ = 27; сумма равна 59."}, {"category": "Математика", "q": "Цена товара после скидки 25% стала 9000 ₸. Какова была цена до скидки?", "opts": ["10 500 ₸", "11 000 ₸", "12 000 ₸", "12 500 ₸"], "a": 2, "why": "После скидки осталось 75% цены: 9000 ÷ 0,75 = 12 000 ₸."}, {"category": "Математика", "q": "Реши систему: x + y = 11, x − y = 3. Чему равен y?", "opts": ["3", "4", "7", "8"], "a": 1, "why": "Складываем уравнения: 2x = 14, x = 7; тогда y = 11 − 7 = 4."}, {"category": "Математика", "q": "Среднее арифметическое чисел 7, 9, 12 и x равно 10. Найди x.", "opts": ["10", "11", "12", "13"], "a": 2, "why": "Общая сумма должна быть 4 × 10 = 40. x = 40 − 28 = 12."}, {"category": "Логика", "q": "Все зары — мары. Ни одна мара не является тарой. Какой вывод обязательно верен?", "opts": ["Ни один зар не является тарой", "Все тары — зары", "Некоторые зары — тары", "Все мары — зары"], "a": 0, "why": "Если каждый зар входит в множество мар, а мары не пересекаются с тарами, зары тоже не являются тарами."}, {"category": "Логика", "q": "На столе лежат 4 карточки: A, D, 4, 7. На каждой с одной стороны буква, с другой — число. Правило: если с одной стороны гласная, то с другой чётное число. Какие карточки нужно перевернуть, чтобы проверить правило?", "opts": ["Только A и 4", "A и 7", "A, 4 и 7", "Все четыре"], "a": 1, "why": "Нужно проверить гласную A и возможное нарушение на нечётной стороне 7. Карточка 4 не может опровергнуть правило."}, {"category": "Логика", "q": "Пять человек пожали друг другу руки ровно по одному разу. Сколько всего рукопожатий?", "opts": ["5", "8", "10", "20"], "a": 2, "why": "Количество пар: 5 × 4 ÷ 2 = 10."}, {"category": "Логика", "q": "У Маши больше книг, чем у Оли. У Оли больше, чем у Димы. У кого меньше всего книг?", "opts": ["Маша", "Оля", "Дима", "Нельзя определить"], "a": 2, "why": "Из условий: Маша > Оля > Дима."}, {"category": "Логика", "q": "Есть три выключателя и три лампы в другой комнате. Можно войти в комнату с лампами только один раз. Как определить соответствие?", "opts": ["Включить все три", "Использовать свет и нагрев ламп", "Переключать их случайно", "Определить невозможно"], "a": 1, "why": "Оставь одну лампу включённой, вторую включи на время и выключи. При входе различишь светящуюся, тёплую и холодную."}, {"category": "Логика", "q": "Продолжи последовательность: 1, 2, 6, 24, 120, …", "opts": ["240", "360", "600", "720"], "a": 3, "why": "Последовательно умножаем на 2, 3, 4, 5, затем на 6: 120 × 6 = 720."}, {"category": "Логика", "q": "В гонке ты обогнал участника, который шёл последним. На каком месте ты оказался?", "opts": ["На предпоследнем", "На последнем", "На первом", "Определить нельзя"], "a": 3, "why": "Если участник был последним, обогнать его, оставаясь в гонке, невозможно: позади него никого нет."}, {"category": "Логика", "q": "У трёх коробок неверные надписи: «Яблоки», «Груши», «Смешанные». Сколько фруктов достаточно достать из одной коробки, чтобы определить все коробки?", "opts": ["1", "2", "3", "4"], "a": 0, "why": "Достань фрукт из коробки с надписью «Смешанные»: она точно содержит только один вид. По этому результату и неверности остальных надписей определяются все три."}, {"category": "Логика", "q": "В комнате 10 человек. Каждый пожал руку каждому ровно один раз. Сколько рукопожатий?", "opts": ["40", "45", "50", "90"], "a": 1, "why": "Число пар равно 10 × 9 ÷ 2 = 45."}, {"category": "Логика", "q": "Если сегодня не понедельник и не среда, завтра не пятница, а вчера была суббота, какой сегодня день?", "opts": ["Воскресенье", "Понедельник", "Вторник", "Среда"], "a": 0, "why": "Если вчера была суббота, сегодня воскресенье. Остальные условия этому не противоречат."}, {"category": "Программирование", "q": "Что выведет Python-код: print(2 ** 3 ** 2)?", "opts": ["64", "256", "512", "729"], "a": 2, "why": "Возведение в степень в Python группируется справа налево: 2 ** (3 ** 2) = 2 ** 9 = 512."}, {"category": "Программирование", "q": "Что выведет код: x = [1, 2, 3]; print(x[-1])?", "opts": ["1", "2", "3", "Ошибка"], "a": 2, "why": "Индекс −1 обращается к последнему элементу списка."}, {"category": "Программирование", "q": "Сколько раз выполнится тело цикла: for i in range(2, 11, 3)?", "opts": ["3", "4", "5", "6"], "a": 0, "why": "Значения i: 2, 5, 8. Всего три итерации."}, {"category": "Программирование", "q": "Что выведет код: print(bool([]), bool('0'))?", "opts": ["False False", "False True", "True False", "True True"], "a": 1, "why": "Пустой список — False, непустая строка '0' — True."}, {"category": "Программирование", "q": "Какова временная сложность бинарного поиска в отсортированном массиве из n элементов?", "opts": ["O(1)", "O(log n)", "O(n)", "O(n²)"], "a": 1, "why": "На каждом шаге область поиска уменьшается примерно вдвое, поэтому сложность O(log n)."}, {"category": "Программирование", "q": "Что выведет код: a = [1, 2]; b = a; b.append(3); print(a)?", "opts": ["[1, 2]", "[1, 2, 3]", "[3, 1, 2]", "Ошибка"], "a": 1, "why": "b и a ссылаются на один и тот же список; append изменяет его на месте."}, {"category": "Программирование", "q": "Какой оператор Python проверяет, что два значения не равны?", "opts": ["=", "==", "!=", "<>"], "a": 2, "why": "Оператор != возвращает True, если значения не равны."}, {"category": "Программирование", "q": "Что выведет код: s = 0; for i in range(1, 5): s += i; print(s)?", "opts": ["6", "10", "15", "20"], "a": 1, "why": "Цикл складывает 1 + 2 + 3 + 4 = 10."}, {"category": "Программирование", "q": "Что вернёт выражение: 'python'[1:4]?", "opts": ["pyt", "yth", "tho", "ytho"], "a": 1, "why": "Срез включает индекс 1 и не включает индекс 4: символы y, t, h."}, {"category": "Программирование", "q": "Какой результат у выражения 17 // 5 в Python?", "opts": ["2", "3", "3.4", "4"], "a": 1, "why": "// выполняет целочисленное деление с округлением вниз: 17 // 5 = 3."}];
+let index=0,score=0,time=25,clock=null,locked=false,player="";
+const $=id=>document.getElementById(id);
+function startGame(){
+ player=$("name").value.trim(); if(!player){$("name").focus();return}
+ $("start").classList.add("hidden");$("game").classList.remove("hidden");$("who").textContent=player;showQuestion();
+}
+function showQuestion(){
+ locked=false;time=25;$("feedback").textContent="";$("next").classList.add("hidden");
+ const q=questions[index];$("counter").textContent=`${index+1} / ${questions.length}`;
+ $("category").textContent=q.category;$("question").textContent=q.q;
+ $("fill").style.width=`${index/questions.length*100}%`;$("timer").textContent=time+" сек.";
+ $("options").innerHTML="";
+ q.opts.forEach((label,i)=>{const b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+i)+". "+label;b.onclick=()=>answer(i);$("options").appendChild(b)});
+ clearInterval(clock);clock=setInterval(()=>{time--;$("timer").textContent=time+" сек.";if(time<=0)answer(-1)},1000);
+}
+function answer(choice){
+ if(locked)return;locked=true;clearInterval(clock);
+ const q=questions[index],buttons=[...$("options").children];
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});
+ if(choice===q.a){score++;$("feedback").textContent="Верно! "+q.why}
+ else $("feedback").textContent=(choice===-1?"Время вышло. ":"Неверно. ")+q.why;
+ $("next").textContent=index===questions.length-1?"ПОСМОТРЕТЬ РЕЗУЛЬТАТ":"СЛЕДУЮЩИЙ ВОПРОС →";
+ $("next").classList.remove("hidden");
+}
+function nextQuestion(){index++;if(index<questions.length)showQuestion();else finish()}
+function finish(){
+ $("game").classList.add("hidden");$("finish").classList.remove("hidden");
+ $("summary").textContent=player+", твой результат:";
+ $("score").textContent=score+" / "+questions.length;
+ const percent=score/questions.length*100;
+ $("grade").textContent=percent>=90?"Отличный результат!":percent>=70?"Хорошая работа!":percent>=50?"Есть хороший фундамент. Продолжай тренироваться.":"Попробуй ещё раз и разбери ошибки.";
+}
+</script></body></html>
